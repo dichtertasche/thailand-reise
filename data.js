@@ -9,7 +9,7 @@ window.TRIP = {
   start: "2026-12-16",
 
   // Kommentare & Reaktionen (Supabase: Project URL + anon/publishable key)
-  supabase: { url: "", key: "" },
+  supabase: { url: "https://mziolikwzqtkohirojtm.supabase.co", key: "sb_publishable_cA7UmNpyYOlDA66w7JHXVA_rOtPLkRz" },
 
   // Route in Reihenfolge. type: "flight" = Flugbogen, "ground" = gerade Linie
   stops: [

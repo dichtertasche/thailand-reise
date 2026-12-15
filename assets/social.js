@@ -4,7 +4,7 @@ window.Social = (() => {
   const cfg = (window.TRIP && window.TRIP.supabase) || {};
   const EMOJIS = ["❤️", "😍", "😂", "😮", "🙌"];
   const enabled = !!(cfg.url && cfg.key);
-  const H = { apikey: cfg.key, Authorization: `Bearer ${cfg.key}`, "Content-Type": "application/json" };
+  const H = { apikey: cfg.key, "Content-Type": "application/json" };
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const ago = iso => {
     const m = Math.round((Date.now() - new Date(iso)) / 6e4);
