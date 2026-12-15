@@ -8,6 +8,9 @@ window.TRIP = {
   subtitle: "Unsere Reise, Tag für Tag",
   start: "2026-12-16",
 
+  // Kommentare & Reaktionen (Supabase: Project URL + anon/publishable key)
+  supabase: { url: "", key: "" },
+
   // Route in Reihenfolge. type: "flight" = Flugbogen, "ground" = gerade Linie
   stops: [
     { id: "vie", name: "Wien", country: "Österreich", lat: 48.1103, lng: 16.5697, date: "2026-12-16", tz: "Europe/Vienna" },

@@ -215,11 +215,13 @@
         <h3>${esc(e.title)}</h3>
         <p class="day-text">${esc(e.text)}</p>
         ${photos}
+        <div class="social" data-entry="${esc(e.id)}"></div>
       </article>`;
     }).join("");
 
     $$(".chip", feed).forEach(c => c.addEventListener("click", () => flyTo(c.dataset.stop)));
     $$(".photo", feed).forEach(f => f.addEventListener("click", () => openLightbox(f)));
+    window.Social && window.Social.init();
   }
 
   function openLightbox(fig) {

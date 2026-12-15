@@ -212,3 +212,50 @@ main { max-width: 760px; margin: 0 auto; padding: 0 20px; }
 @media (max-width: 600px) { .hero-avatar { width: 80px; height: 80px; } }
 /* Ruhige, warme Kartenfarben */
 .leaflet-tile-pane { filter: grayscale(.75) sepia(.25) brightness(1.06) contrast(.88); }
+
+/* ---------- Reaktionen & Kommentare ---------- */
+.social { margin-top: 20px; }
+.reacts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.react, .c-toggle {
+  display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
+  background: var(--card); border: 1.5px solid var(--line); border-radius: 99px;
+  padding: 5px 11px; font: 600 14px var(--sans); color: var(--ink);
+  transition: transform .25s var(--ease), border-color .25s, background .25s;
+}
+.react:hover, .c-toggle:hover { transform: translateY(-2px); border-color: var(--accent-soft); }
+.react .re { font-size: 17px; line-height: 1; }
+.react .rc { min-width: .5ch; font-variant-numeric: tabular-nums; }
+.react.on { background: var(--accent-soft); border-color: var(--accent); }
+.react.pop .re { animation: popE .5s var(--ease); }
+.c-toggle { margin-left: auto; color: var(--muted); }
+.social.open .c-toggle { color: var(--accent); border-color: var(--accent-soft); }
+.c-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .5s var(--ease); }
+.social.open .c-panel { grid-template-rows: 1fr; }
+.c-inner { overflow: hidden; }
+.c-list { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 10px; }
+.comment { background: var(--card); border-radius: 16px; padding: 12px 16px; }
+.comment.fresh { animation: rise .6s var(--ease); }
+.c-head { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; }
+.c-head span { color: var(--muted); font-size: 13px; }
+.comment p { margin-top: 2px; white-space: pre-line; }
+.c-form { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin: 12px 0 4px; }
+.c-form input, .c-form textarea {
+  font: 15px var(--sans); color: var(--ink); background: var(--card);
+  border: 1.5px solid var(--line); border-radius: 14px; padding: 10px 14px; outline: none;
+  resize: vertical; transition: border-color .2s;
+}
+.c-form input { grid-column: 1 / -1; }
+.c-form input:focus, .c-form textarea:focus { border-color: var(--accent); }
+.c-form button {
+  border: 0; border-radius: 14px; padding: 0 18px; cursor: pointer;
+  background: var(--accent); color: #fff; font: 600 15px var(--sans);
+  transition: transform .2s var(--ease), opacity .2s;
+}
+.c-form button:hover { transform: translateY(-1px); }
+.c-form button:disabled { opacity: .7; }
+.burst {
+  position: fixed; z-index: 3000; pointer-events: none; font-size: 16px;
+  transform: translate(-50%, -50%); animation: burst .8s var(--ease) forwards;
+}
+@keyframes popE { 40% { transform: scale(1.5) rotate(-10deg); } }
+@keyframes burst { to { transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(.6); opacity: 0; } }
