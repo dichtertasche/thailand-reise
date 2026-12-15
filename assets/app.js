@@ -59,6 +59,7 @@
   }
 
   /* ---------------- Hilfen ---------------- */
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const todayISO = () => new Date().toLocaleDateString("sv-SE"); // YYYY-MM-DD lokal
   const reached = () => {
     const t = todayISO();
@@ -144,6 +145,94 @@
       requestAnimationFrame(step);
     };
     setTimeout(drawNext, 700);
+    setupPlane();
+  }
+
+  /* ---------------- Flug ---------------- */
+  const F = T.flight;
+  const phase = () => {
+    if (!F) return "none";
+    const now = Date.now(), d = Date.parse(F.depart), a = Date.parse(F.arrive);
+    return now < d ? "before" : now < a ? "flying" : "after";
+  };
+  const flightProgress = () => Math.min(1, Math.max(0, (Date.now() - Date.parse(F.depart)) / (Date.parse(F.arrive) - Date.parse(F.depart))));
+
+  function flightPath() {
+    const ids = [F.from, F.via, F.to].filter(Boolean);
+    const st = ids.map(id => T.stops.find(s => s.id === id));
+    let pts = [];
+    for (let i = 1; i < st.length; i++) pts = pts.concat(arc(st[i - 1], st[i], 120).slice(i > 1 ? 1 : 0));
+    // kumulierte Längen für gleichmäßige Bewegung
+    const len = [0];
+    for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + km({ lat: pts[i - 1][0], lng: pts[i - 1][1] }, { lat: pts[i][0], lng: pts[i][1] }));
+    return { pts, len };
+  }
+
+  function setupPlane() {
+    if (phase() !== "flying") return;
+    const { pts, len } = flightPath(), total = len[len.length - 1];
+    const icon = L.divIcon({ className: "", html: '<div class="plane"><span>✈️</span></div>', iconSize: [34, 34], iconAnchor: [17, 17] });
+    const plane = L.marker(pts[0], { icon, zIndexOffset: 1000, interactive: false });
+    const trail = L.polyline([], { color: "#e2703a", weight: 3, opacity: 1, lineCap: "round" }).addTo(map);
+    const place = (p) => {
+      const target = p * total;
+      let i = len.findIndex(l => l >= target); if (i < 1) i = 1;
+      const f = (target - len[i - 1]) / ((len[i] - len[i - 1]) || 1);
+      const a = pts[i - 1], b = pts[i];
+      const pos = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+      plane.setLatLng(pos);
+      trail.setLatLngs(pts.slice(0, i).concat([pos]));
+      const A = map.latLngToLayerPoint(a), B = map.latLngToLayerPoint(b);
+      const ang = Math.atan2(B.y - A.y, B.x - A.x) * 180 / Math.PI + 45; // Emoji zeigt nach rechts oben
+      const el = plane.getElement()?.querySelector("span");
+      if (el) el.style.transform = `rotate(${ang}deg)`;
+    };
+    // Einflug-Animation vom Start bis zur aktuellen Position
+    setTimeout(() => {
+      plane.addTo(map);
+      const goal = flightProgress(), t0 = performance.now(), dur = 2600;
+      const step = now => {
+        const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+        place(goal * e);
+        if (k < 1) requestAnimationFrame(step);
+        else setInterval(() => place(flightProgress()), 30000);
+      };
+      requestAnimationFrame(step);
+    }, 700 + 1550 * (T.stops.length - 1));
+    map.on("zoomend", () => place(flightProgress()));
+  }
+
+  function setupFlightCard() {
+    const ph = phase();
+    if (ph === "before") {
+      $("#now-label").textContent = "Abflug nach Bangkok in";
+      $("#now-place").hidden = true;
+      const cd = $("#countdown"); cd.hidden = false;
+      const unit = (v, l) => `<span class="cd-u"><b>${String(v).padStart(2, "0")}</b><small>${l}</small></span>`;
+      let last = "";
+      const tick = () => {
+        let ms = Date.parse(F.depart) - Date.now();
+        if (ms <= 0) { location.reload(); return; }
+        const d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60, s = Math.floor(ms / 1e3) % 60;
+        const html = (d ? unit(d, "Tag" + (d > 1 ? "e" : "")) : "") + unit(h, "Std") + unit(m, "Min") + unit(s, "Sek");
+        if (html === last) return;
+        cd.innerHTML = html; last = html;
+        const sec = cd.lastElementChild.querySelector("b"); sec.classList.add("tick");
+      };
+      tick(); setInterval(tick, 1000);
+    } else if (ph === "flying") {
+      $("#now-label").textContent = "Gerade sind wir";
+      $("#now-place").textContent = "in der Luft ✈️";
+      const fl = $("#flight"); fl.hidden = false;
+      const upd = () => {
+        const p = flightProgress();
+        if (p >= 1) { location.reload(); return; }
+        fl.style.setProperty("--p", p.toFixed(4));
+        const left = Date.parse(F.arrive) - Date.now();
+        $("#fl-pct").textContent = `noch ${Math.floor(left / 36e5)} h ${Math.floor(left / 6e4) % 60} min`;
+      };
+      upd(); setInterval(upd, 30000);
+    }
   }
 
   function flyTo(stopId) {
@@ -159,20 +248,38 @@
     61: "🌧️", 63: "🌧️", 65: "🌧️", 80: "🌦️", 81: "🌧️", 82: "⛈️", 95: "⛈️", 96: "⛈️", 99: "⛈️"
   };
   async function setupNow() {
-    const s = currentStop();
+    const s = currentStop(), home = T.stops[0];
     $("#now-place").textContent = s.name;
-    let tz = s.tz || "Europe/Vienna";
-    const tick = () => {
-      $("#now-time").textContent = new Date().toLocaleTimeString("de-AT", { hour: "2-digit", minute: "2-digit", timeZone: tz });
+    // "Dort" = aktueller Ort, oder solange wir noch daheim sind: das nächste Ziel
+    const there = s.id !== home.id ? s : T.stops.find(x => !x.via && x.id !== home.id) || s;
+    const places = there.id === home.id ? [home] : [there, home];
+    const flag = { "Thailand": "🇹🇭", "Österreich": "🇦🇹", "VAE": "🇦🇪" };
+    const box = $("#clocks");
+    box.innerHTML = places.map((p, i) => `
+      <div class="clock${i ? " home" : ""}" data-id="${p.id}">
+        <p class="label">${flag[p.country] || "📍"} ${esc(p.name)}</p>
+        <p class="big"><span class="c-time">--:--</span> <span class="c-wx"></span></p>
+        ${i ? "" : '<p class="c-diff"></p>'}
+      </div>`).join("");
+    const offset = tz => {
+      const d = new Date(), f = z => new Date(d.toLocaleString("en-US", { timeZone: z }));
+      return Math.round((f(tz) - f(home.tz || "Europe/Vienna")) / 36e5);
     };
+    const tick = () => places.forEach(p => {
+      const el = box.querySelector(`[data-id="${p.id}"]`);
+      el.querySelector(".c-time").textContent = new Date().toLocaleTimeString("de-AT", { hour: "2-digit", minute: "2-digit", timeZone: p.tz || "Europe/Vienna" });
+      const diff = el.querySelector(".c-diff");
+      if (diff && p.id !== home.id) { const o = offset(p.tz); diff.textContent = o ? `${o > 0 ? "+" : ""}${o} h zu Wien` : "gleiche Zeit wie Wien"; }
+    });
     tick(); setInterval(tick, 15000);
-    try {
-      const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${s.lat}&longitude=${s.lng}&current=temperature_2m,weather_code&timezone=auto`);
-      const d = await r.json();
-      tz = d.timezone || tz; tick();
-      $("#now-weather").textContent = `${WMO[d.current.weather_code] || "🌡️"} ${Math.round(d.current.temperature_2m)}°`;
-    } catch { /* ohne Wetter weiter */ }
+    places.forEach(async p => {
+      try {
+        const d = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lng}&current=temperature_2m,weather_code&timezone=auto`).then(r => r.json());
+        box.querySelector(`[data-id="${p.id}"] .c-wx`).textContent = `${WMO[d.current.weather_code] || "🌡️"} ${Math.round(d.current.temperature_2m)}°`;
+      } catch { /* ohne Wetter weiter */ }
+    });
   }
+
 
   function setupStats() {
     const r = reached();
@@ -198,7 +305,6 @@
   }
 
   /* ---------------- Tagebuch ---------------- */
-  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   function renderFeed() {
     const feed = $("#feed");
@@ -264,6 +370,7 @@
     setupMap();
     renderFeed();
     setupNow();
+    setupFlightCard();
     setupStats();
     setupLightbox();
     setupMotion();

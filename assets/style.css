@@ -259,3 +259,30 @@ main { max-width: 760px; margin: 0 auto; padding: 0 20px; }
 }
 @keyframes popE { 40% { transform: scale(1.5) rotate(-10deg); } }
 @keyframes burst { to { transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(.6); opacity: 0; } }
+
+/* ---------- Countdown & Flug ---------- */
+.cd { display: flex; gap: 8px; margin-top: 6px; }
+.cd-u { display: flex; flex-direction: column; align-items: center; min-width: 46px; background: var(--bg); border-radius: 12px; padding: 6px 6px 4px; }
+.cd-u b { font: 600 24px var(--serif); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.cd-u b.tick { animation: tick .5s var(--ease); }
+.cd-u small { font-size: 10px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); font-weight: 600; }
+@keyframes tick { from { transform: translateY(-40%); opacity: 0; } }
+
+.fl { margin-top: 10px; min-width: 200px; }
+.fl-bar { position: relative; height: 4px; background: var(--line); border-radius: 4px; }
+.fl-bar span { position: absolute; inset: 0 auto 0 0; width: calc(var(--p, 0) * 100%); background: var(--accent); border-radius: 4px; transition: width 1.5s var(--ease); }
+.fl-bar i { position: absolute; top: 50%; left: calc(var(--p, 0) * 100%); transform: translate(-50%, -55%) rotate(45deg); font-style: normal; font-size: 16px; transition: left 1.5s var(--ease); }
+.fl-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 8px; }
+
+.plane { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: #fff; box-shadow: 0 6px 18px -6px rgba(0,0,0,.35); animation: bob 3s ease-in-out infinite; }
+.plane span { font-size: 18px; display: block; transition: transform .3s; }
+@keyframes bob { 50% { transform: translateY(-4px); } }
+@media (max-width: 600px) { .cd-u { min-width: 40px; } .cd-u b { font-size: 20px; } }
+
+/* ---------- Uhren ---------- */
+.now { grid-template-columns: auto 1fr; }
+.now .now-meta { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; text-align: left; border-top: 1px solid var(--line); padding-top: 16px; }
+.clock .big { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.clock .c-wx { font-weight: 500; color: #3b3632; }
+.clock.home { opacity: .7; }
+.c-diff { font-size: 12px; color: var(--accent); font-weight: 600; margin-top: 2px; }

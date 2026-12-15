@@ -8,6 +8,9 @@ window.TRIP = {
   subtitle: "Unsere Reise, Tag für Tag",
   start: "2026-12-16",
 
+  // Flug: Abflug Wien und (geschätzte) Ankunft Bangkok, mit Zeitzone
+  flight: { depart: "2026-12-16T14:45:00+01:00", arrive: "2026-12-17T07:00:00+07:00", from: "vie", via: "dxb", to: "bkk" },
+
   // Kommentare & Reaktionen (Supabase: Project URL + anon/publishable key)
   supabase: { url: "https://mziolikwzqtkohirojtm.supabase.co", key: "sb_publishable_cA7UmNpyYOlDA66w7JHXVA_rOtPLkRz" },
 
