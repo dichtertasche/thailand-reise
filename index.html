@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Maiky &amp; Ben in Thailand</title>
+  <meta property="og:title" content="Maiky & Ben in Thailand">
+  <meta property="og:image" content="assets/maiky-ben-lg.jpg">
+  <meta name="theme-color" content="#f6f3ee">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌴</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/leaflet/leaflet.css">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="locked">
+
+  <!-- Passwort -->
+  <div id="gate" class="gate">
+    <form id="gate-form" class="gate-card" autocomplete="off">
+      <img class="avatar gate-avatar" src="assets/maiky-ben.jpg" alt="Maiky und Ben">
+      <h1>Thailand</h1>
+      <p class="gate-names">Maiky &amp; Ben</p>
+      <p>Bitte gib das Passwort ein, das wir euch geschickt haben.</p>
+      <div class="pin" id="pin">
+        <input inputmode="numeric" maxlength="1" aria-label="Ziffer 1">
+        <input inputmode="numeric" maxlength="1" aria-label="Ziffer 2">
+        <input inputmode="numeric" maxlength="1" aria-label="Ziffer 3">
+        <input inputmode="numeric" maxlength="1" aria-label="Ziffer 4">
+      </div>
+      <p class="gate-error" id="gate-error" aria-live="polite"></p>
+    </form>
+  </div>
+
+  <div id="app" aria-hidden="true">
+    <header class="hero">
+      <div id="map" class="map" aria-label="Karte der Reiseroute"></div>
+      <div class="hero-fade"></div>
+      <div class="hero-text">
+        <img class="avatar hero-avatar reveal" src="assets/maiky-ben.jpg" alt="Maiky und Ben">
+        <p class="eyebrow reveal">Maiky &amp; Ben · Dezember 2026</p>
+        <h1 class="reveal" data-delay="1">Thailand</h1>
+        <p class="lead reveal" data-delay="2">Unsere Reise, Tag für Tag</p>
+      </div>
+      <a href="#now" class="scroll-hint" aria-label="Nach unten scrollen"><span></span></a>
+    </header>
+
+    <main>
+      <section id="now" class="now reveal">
+        <div class="now-pulse"></div>
+        <div>
+          <p class="label">Gerade sind wir in</p>
+          <h2 id="now-place">…</h2>
+        </div>
+        <div class="now-meta">
+          <div><p class="label">Ortszeit</p><p id="now-time" class="big">--:--</p></div>
+          <div><p class="label">Wetter</p><p id="now-weather" class="big">–</p></div>
+        </div>
+      </section>
+
+      <section class="stats" id="stats">
+        <div class="stat reveal"><p class="big" data-count="days">0</p><p class="label">Tage unterwegs</p></div>
+        <div class="stat reveal" data-delay="1"><p class="big" data-count="km">0</p><p class="label">Kilometer</p></div>
+        <div class="stat reveal" data-delay="2"><p class="big" data-count="places">0</p><p class="label">Orte</p></div>
+      </section>
+
+      <section class="feed" id="feed" aria-label="Tagebuch"></section>
+    </main>
+
+    <footer class="foot">
+      <p>Mit 🧡 aus Thailand, Maiky &amp; Ben</p>
+    </footer>
+  </div>
+
+  <!-- Bildansicht -->
+  <div id="lightbox" class="lightbox" hidden>
+    <button class="lb-close" aria-label="Schließen">×</button>
+    <figure><img alt=""><figcaption></figcaption></figure>
+  </div>
+
+  <script src="assets/leaflet/leaflet.js"></script>
+  <script src="data.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
